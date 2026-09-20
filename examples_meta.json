@@ -61,5 +61,23 @@
     "domain_en": "Brand IT build-out",
     "example_cn": "（无介入；C2=25%：文案过于正式，用户自行调整为口语化后定稿）",
     "example_en": "(no intervention; C2=25%: draft too formal, user rewrote in a colloquial style for finalization)"
+  },
+  "pilot-011": {
+    "domain_cn": "HCLR方法治理",
+    "domain_en": "HCLR method governance",
+    "example_cn": "\"修正C2确认流程：C1由输入输出token自动统计，只有最后一轮C2需询问；24h未返回默认approved。\"",
+    "example_en": "\"Revise the C2 flow: auto-count C1 from tokens; only the final-round C2 needs asking; default to approved after 24h.\""
+  },
+  "pilot-012": {
+    "domain_cn": "仓库隐私治理",
+    "domain_en": "Repository privacy governance",
+    "example_cn": "\"检查examples发现包含敏感信息，立刻执行：1. 脱敏处理！2. 所有examples数据获取必须脱敏。\"",
+    "example_en": "\"Examples contain sensitive info — act now: 1) anonymize! 2) all examples data must be anonymized.\""
+  },
+  "pilot-013": {
+    "domain_cn": "HCLR自动化建设",
+    "domain_en": "HCLR automation build-out",
+    "example_cn": "\"后续按新方案自动统计我的HCLR，并继续把脱敏样例数据更新到本地仓库，满10的倍数后自动静默更新至GitHub。\"",
+    "example_en": "\"Auto-count my HCLR going forward; keep updating anonymized sample data locally; silently push to GitHub at each 10th milestone.\""
   }
 }
