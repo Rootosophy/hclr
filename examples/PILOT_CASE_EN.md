@@ -1,6 +1,6 @@
 # HCLR Empirical Case: Conversation-Embedded Pilot
 
-> Version: 2026-09-07 ｜ Model environment: DeepSeek v4 flash (pilot-001–005) / v4 pro (pilot-006–010)
+> Version: 2026-09-20 ｜ Model environment: DeepSeek v4 flash (pilot-001–005) / v4 pro (pilot-006–010)
 
 ## Background
 
@@ -53,11 +53,11 @@ Numerator O (model output chars total): 21595 | avg per task: 2160
 Denominator I (intervention chars total, excluding task description): 1033 | avg per task: 103
 Result states:
   Post-intervention adoption rate (C1 incl. partial): 10/10 = 100%
-  Explicit recognition rate (source=user, C2>=0.5): 4/5 = 80%
+  Explicit recognition rate (source=user/landing, C2>=0.5): 4/5 = 80%
   Closed-loop recognition rate (incl. auto, C2>=0.5): 4/5 = 80%
 ```
 
-> Note: O/I are computed from real message statistics in the Hermes session database (O = assistant text chars total; I = user intervention chars total, excluding the initial task description). pilot-001–005 used deepseek-v4-flash; pilot-006–010 used deepseek-v4-pro. C1 is confirmed for all 10 tasks (10/10 adopted, incl. pilot-001 partial). pilot-001–005 are methodology-document outputs with no C2 yet (under the closed-loop protocol, their confirmation requests will default to closed after timeout rather than staying pending); pilot-006–010 have C2 confirmed (approved×2, partial×2, pct25×1), all explicitly by the user (source=user). pilot-007/008/010 had no interventions (I=0), so HCLR is undefined (shown as "-") — the single-round output was adopted without corrections; pilot-010 was only 25% adopted: the draft was too formal, and the user rewrote it in a colloquial style for finalization.
+> Note: O/I are computed from real message statistics in the Hermes session database (O = assistant text chars total; I = user intervention chars total, excluding the initial task description). Model environment: DeepSeek v4 flash (pilot-001–005) / v4 pro (pilot-006–010). C1 is confirmed for all tasks (10/10 adopted, incl. 1 partial). C2 is confirmed for 5 tasks (approved×2, partial×2, pct25×1), all explicitly by the user (source=user). Tasks with no C2 yet (pilot-001–005) will default to closed after timeout under the closed-loop protocol. Tasks without interventions (pilot-007, 008, 010, I=0) have undefined HCLR (shown as "-") — single-round output adopted without corrections. pilot-010 was only 25% adopted: the draft was too formal, and the user rewrote it in a colloquial style for finalization.
 
 ## Significance
 

@@ -1,6 +1,6 @@
 # HCLR 实证案例：对话内嵌采集（Pilot）
 
-> 版本：2026-09-07 ｜ 模型环境：DeepSeek v4 flash（pilot-001~005）/ v4 pro（pilot-006~010）
+> 版本：2026-09-20 ｜ 模型环境：DeepSeek v4 flash（pilot-001~005）/v4 pro（pilot-006~010）
 
 ## 背景
 
@@ -53,11 +53,11 @@ HCLR = ΣO / ΣI = 21595 / 1033 = 20.91
 分母I（介入chars总和，不含任务描述）: 1033 | 平均每任务: 103
 结果状态:
   介入后采纳率（C1含部分）: 10/10 = 100%
-  显式认可率（source=user, C2>=0.5）: 4/5 = 80%
+  显式认可率（source=user/landing, C2>=0.5）: 4/5 = 80%
   闭环认可率（含auto, C2>=0.5）: 4/5 = 80%
 ```
 
-> 说明：O/I 来自 Hermes 会话数据库的真实消息统计（O=assistant文本字符总和，I=user介入字符总和、不含初始任务描述）。pilot-001~005 使用 deepseek-v4-flash，pilot-006~010 使用 deepseek-v4-pro；C1 已全部确认（10/10 采纳，含 pilot-001 partial）。pilot-001~005 为方法文档类成果、尚无 C2（按自动闭环协议，其确认请求超时后将默认 closed，不再悬挂）；pilot-006~010 已完成 C2（approved×2、partial×2、pct25×1），全部为使用者显式确认（source=user）。pilot-007/008/010 无介入（I=0），HCLR 未定义（显示"-"）——单轮输出即被采纳、未触发修正；pilot-010 采纳率仅25%，用户认为文案过于正式、自行改写口语化版本定稿。
+> 说明：O/I 来自 Hermes 会话数据库的真实消息统计（O=assistant文本字符总和，I=user介入字符总和、不含初始任务描述）。模型环境：DeepSeek v4 flash（pilot-001~005）/v4 pro（pilot-006~010）。C1 已全部确认（10/10 采纳，含部分采纳 1 个）。C2 已确认 5 个（approved×2、partial×2、pct25×1），全部为使用者显式确认（source=user）。尚无 C2 的任务（pilot-001~005）：按自动闭环协议，其确认请求超时后将默认 closed，不再悬挂。无介入任务（pilot-007/008/010，I=0）HCLR 未定义（显示"-"）——单轮输出即被采纳、未触发修正。pilot-010 采纳率仅25%，使用者认为文案过于正式、自行改写口语化版本定稿。
 
 ## 意义
 

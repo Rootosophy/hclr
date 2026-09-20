@@ -1,0 +1,65 @@
+{
+  "_comment": "examples 公开文档的脱敏映射表。原则：本表仅存人工审核后的安全文本；update_examples.py 只从本表读取领域与示例列，绝不引用 records 的自由文本字段。新任务需先在此补充映射，否则表格中显示为待映射占位。",
+  "_notes_cn": "pilot-010 采纳率仅25%，使用者认为文案过于正式、自行改写口语化版本定稿。",
+  "_notes_en": "pilot-010 was only 25% adopted: the draft was too formal, and the user rewrote it in a colloquial style for finalization.",
+  "pilot-001": {
+    "domain_cn": "实证设计",
+    "domain_en": "Empirical design",
+    "example_cn": "\"好的，但我希望每次对话都能自动完成统计，不需要我额外操作\"",
+    "example_en": "\"OK, but I hope every conversation can be auto-counted without extra operations\""
+  },
+  "pilot-002": {
+    "domain_cn": "概念澄清",
+    "domain_en": "Conceptual clarification",
+    "example_cn": "\"纠正：你不是被使用的模型，而是你背后绑定的大模型……\"",
+    "example_en": "\"Correction: you are not the model being used; the bound large model is …\""
+  },
+  "pilot-003": {
+    "domain_cn": "HCLR修订定稿",
+    "domain_en": "HCLR revision & finalization",
+    "example_cn": "\"不存在辅助指标了，你的辅助指标里P取值还是1-5之间的整数，这根本是错误的。\"",
+    "example_en": "\"There are no auxiliary indicators anymore; P1–P5 as integers is fundamentally wrong.\""
+  },
+  "pilot-004": {
+    "domain_cn": "TOA发布推广",
+    "domain_en": "TOA release & promotion",
+    "example_cn": "\"保持一致细节。同时，我的目标是让用户可以随意使用这个Skills…\"",
+    "example_en": "\"Keep the same details. Also, my goal is that users can freely use this Skills…\""
+  },
+  "pilot-005": {
+    "domain_cn": "形态辨析",
+    "domain_en": "Method form analysis",
+    "example_cn": "\"Skills是否通常单次执行？但HCLR需要对每一次对话都进行统计计算…\"",
+    "example_en": "\"Are Skills usually single-shot? But HCLR needs statistics on every conversation…\""
+  },
+  "pilot-006": {
+    "domain_cn": "品牌IT建设",
+    "domain_en": "Brand IT build-out",
+    "example_cn": "\"我没有找到会议纪要的保存文件，请确认\"",
+    "example_en": "\"I can't find the saved meeting record file, please confirm\""
+  },
+  "pilot-007": {
+    "domain_cn": "品牌IT建设",
+    "domain_en": "Brand IT build-out",
+    "example_cn": "（无介入）",
+    "example_en": "(no intervention)"
+  },
+  "pilot-008": {
+    "domain_cn": "品牌IT建设",
+    "domain_en": "Brand IT build-out",
+    "example_cn": "（无介入）",
+    "example_en": "(no intervention)"
+  },
+  "pilot-009": {
+    "domain_cn": "品牌IT建设",
+    "domain_en": "Brand IT build-out",
+    "example_cn": "\"已确认，平台授权费为年付。另：领导要求费用尽量节省、不必增设大区……请草拟一个给服务商的面谈邀约\"",
+    "example_en": "\"Confirmed, the platform license fee is an annual fee. Also: the lead requires cost savings, no extra regions… Next, draft an in-person meeting invitation for the vendor\""
+  },
+  "pilot-010": {
+    "domain_cn": "品牌IT建设",
+    "domain_en": "Brand IT build-out",
+    "example_cn": "（无介入；C2=25%：文案过于正式，用户自行调整为口语化后定稿）",
+    "example_en": "(no intervention; C2=25%: draft too formal, user rewrote in a colloquial style for finalization)"
+  }
+}
