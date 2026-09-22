@@ -1,6 +1,6 @@
 # HCLR 实证案例：对话内嵌采集（Pilot）
 
-> 版本：2026-09-21 ｜ 模型环境：DeepSeek v4 flash（pilot-001~005/pilot-011~012）/v4 flash vision exp（pilot-013）/v4 pro（pilot-006~010）
+> 版本：2026-09-22 ｜ 模型环境：DeepSeek v4 flash（pilot-001~005/pilot-011~012）/v4 flash vision exp（pilot-013）/v4 pro（pilot-006~010）
 
 ## 背景
 
