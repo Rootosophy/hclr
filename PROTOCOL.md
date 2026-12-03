@@ -1,6 +1,6 @@
 # HCLR Collection Protocol Specification (v1.0)
 
-> Version: 1.0.0 (2026-08-12) ｜ Author: Rootosophy ｜ 中文版: [PROTOCOL_CN.md](PROTOCOL_CN.md)
+> Version: 1.1.0 (2026-12-03) ｜ Author: Rootosophy ｜ 中文版: [PROTOCOL_CN.md](PROTOCOL_CN.md)
 >
 > This document defines **how to continuously collect HCLR data in any AI conversation system**. It is the operational companion to the method manuscript ([PAPER_EN.md](PAPER_EN.md)): the paper defines *what to measure*; this protocol defines *how to measure it*.
 
@@ -35,7 +35,7 @@ HCLR = ΣO / ΣI
 | Each model output | Accumulate O (output chars/tokens) |
 | Each user intervention | Record the intervention text; accumulate I |
 | Task event ends | Save O1; mark the event boundary |
-| Session ends | **Request C1** (one-line confirmation: adopt / partial / reject) |
+| Session ends | **Infer C1** from the user's subsequent utterances (adopt / partial / reject); fall back to an explicit prompt when no further utterance follows (see §10.5) |
 | Delayed follow-up | **Request C2** after the output is actually used (approved / rejected / pending) |
 
 ## 4. Record Fields
@@ -60,7 +60,7 @@ C1, C1_note, C2, C2_note, C2_source, c2_requested_at, status, created_at, period
 ## 6. Confirmation Flow (Double Confirmation + C2 Auto Closed-Loop)
 
 ```text
-C1 (first round, at session end): adopt / partial / reject
+C1 (first round, inferred from user utterances, see §10.5): adopt / partial / reject
   → adopted enters S1; not adopted enters S0
 C2 (second round, after actual use): approved / partial / rejected (or a custom acceptance rate)
   → recognized (≥0.5) enters S3; not recognized (<0.5) enters S2
@@ -75,7 +75,7 @@ C2 (second round, after actual use): approved / partial / rejected (or a custom 
 | `auto_timeout` | No response within 24 h of a confirmation request | defaulted to recognized |
 | `auto_confirm` | Still no response after an active follow-up confirmation | default accepted |
 
-- C1 is confirmed by the user; C2 is based on real audience feedback;
+- C1 is inferred from user utterances, with explicit confirmation as fallback (§10.5); C2 is based on real audience feedback;
 - **Landing equals confirmation**: an output actually saved/executed and not revoked is the strongest implicit signal of recognition and needs no separate prompt;
 - **Missing feedback does not stall the pipeline**: timeouts receive a default with its source (auto_timeout / auto_confirm); delayed feedback can be backfilled and override it;
 - Explicit sources (user / landing) and automatic defaults (auto_timeout / auto_confirm) are counted separately; reports should disclose the share of each source;
@@ -100,6 +100,79 @@ C2 (second round, after actual use): approved / partial / rejected (or a custom 
 
 | Scenario | Collection method |
 |---|---|
-| Hermes (current) | In-conversation collection: the assistant records O/I during the session and requests C1 at the end |
+| Hermes (current) | In-conversation collection: the assistant records O/I during the session and infers C1 from user utterances (§10.5) |
 | Other agent frameworks | Message middleware/hooks: listen to assistant/user messages and record per fields |
 | Manual mode | Works with any tool: fill in a record by hand after the conversation per this protocol |
+
+## 10. Operational Measurement Rules (v1.1 supplement)
+
+This section records rules that must be followed when the protocol is automated. The body above defines *what to measure*; this section defines *where the computation can go wrong*.
+
+### 10.1 Aggregating O
+
+Aggregate O per round interval: the O of each user turn = total model output produced **after that turn and before the next user turn**.
+
+The incorrect form is "all model output following that message", which re-accumulates the entire tail for every message and can push a single event's HCLR into the thousands (real values normally fall in 1–120).
+
+### 10.2 Excluding non-user sessions
+
+Prompts of automated jobs (scheduled reports, background delegations) are also stored with the user role, and inflate I out of thin air (about 1900 chars per scheduled session). Statistics must exclude sessions by origin: automated-job sessions and delegated background sessions.
+
+### 10.3 Stripping system-injected messages
+
+The following are also stored with the user role but are **not user utterances** and must be stripped before classification:
+
+- context compaction summaries
+- system reminders and internal notification blocks
+- platform gateway origin JSON (platform / chat_id)
+- delegation-complete notices
+- run-time injections
+
+Measured: one real session contained 226 user-role records, of which only 120 were the user's own words.
+
+### 10.4 Magnitude self-check
+
+A single event's HCLR normally falls in **1–120**.
+
+- Above 1000 → O is aggregated incorrectly (see 10.1)
+- Around 0.0x → non-user sessions or job prompts leaked into I (see 10.2)
+
+Fix the computation before interpreting business meaning. The same conversations under two metrics can differ by tens of times; **when the gap exceeds 2x, suspect the metric before suspecting the data**. Any reported number must state its metric alongside it (what counts as I, how events were cut, whether queries count).
+
+### 10.5 Inferred C1
+
+**Every user utterance carries an attitude toward the previous output** — acceptance, rejection, or a correction. C1 can therefore be read directly from existing utterances instead of being asked for at session end; this is also what makes "zero annotation burden for the user" hold.
+
+Signals fall into two classes, solving event segmentation and C1 determination at once:
+
+| Class | Meaning | Use |
+|---|---|---|
+| Opening | Starts a new task ("implement", "build", "redo", "list") | Cuts a new task-event boundary |
+| Closing | Attitude toward the previous round | Determines C1 |
+
+Three levels of closing signals:
+
+| C1 | Meaning | Typical phrasing |
+|---|---|---|
+| adopt | Accepts the previous round | "go ahead", "ok", "continue", "that's it" |
+| partial | Accepts with correction | "change it to", "the point is", "don't", "start over" |
+| reject | Rejects the previous round | "wrong", "that's nonsense", "broken again" |
+
+Precedence: **reject > partial > adopt**. When one sentence carries both, file it as reject (e.g. "don't invent extra work" is both a correction and a rejection; reject is closer to the actual stance).
+
+Three determination rules:
+
+1. **C1 takes the final signal, not the mode.** A sequence reject → reject → adopt means the user rejected the first version and accepted the revised one, so C1 = adopt. A mode-based rule would misread it as reject.
+2. **Merge adjacent duplicate events.** Re-sending the same long requirement cuts the same task twice and counts the second description as intervention, doubling I. Merge condition: same session + identical first 40 chars.
+3. **Events with no closing signal are labelled default adopt and counted separately**, never mixed into genuine adopt counts.
+
+Scope of validity: C1 by definition is "the user confirms adoption"; inference is an aid, not a replacement. Inferred results must be reviewed by the user first — especially events with extreme HCLR and those whose signal sequence contains reject although the output was actually delivered — before the rule enters the protocol or any publication.
+
+### 10.6 Status queries
+
+Asking about status ("list the scheduled jobs", "what's the situation") carries no evaluation of the previous round but is an explicit intervention. **Whether it counts toward I is a metric choice that must be declared**; never switch metrics silently on the same dataset. Default: counted.
+
+### 10.7 Impact of long task descriptions
+
+A 2900-char requirement document sent twice can push one event's I above 4000 and drive its HCLR down to 1.x. Such events must be flagged as "I includes long descriptions" in reports, or deduplicated per 10.5 before recomputation.
+
