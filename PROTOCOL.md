@@ -1,6 +1,6 @@
 # HCLR Collection Protocol Specification (v1.0)
 
-> Version: 1.1.0 (2026-12-03) ｜ Author: Rootosophy ｜ 中文版: [PROTOCOL_CN.md](PROTOCOL_CN.md)
+> Version: 1.1.1 (2026-12-03) ｜ Author: Rootosophy ｜ 中文版: [PROTOCOL_CN.md](PROTOCOL_CN.md)
 >
 > This document defines **how to continuously collect HCLR data in any AI conversation system**. It is the operational companion to the method manuscript ([PAPER_EN.md](PAPER_EN.md)): the paper defines *what to measure*; this protocol defines *how to measure it*.
 
@@ -13,6 +13,8 @@ HCLR = ΣO / ΣI
   O = total model output tokens (or chars) in a task event, including all generation rounds
   I = total user intervention tokens (or chars), excluding the initial task description
 ```
+
+The magnitude of HCLR characterizes **where the initiative lies** in the human–AI relationship: a high value means the user drives the model to produce adopted and recognized output with less intervention — the **human leads the AI**, setting direction with few judgments while the model expands into execution; a low value means the user is forced into continuous intervention to correct model output, with the agenda framed by the model — the **AI leads the human**, reducing the user to patching model output. The target range is therefore not "the higher the better", but continuous movement, within the same task type, toward a state where the human sets direction with few judgments and the model expands into execution; absolute values are not comparable across task types.
 
 ## 2. Core Concepts
 
