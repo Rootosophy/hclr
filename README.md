@@ -29,104 +29,38 @@ Most existing tools only record whether users are satisfied (thumbs up/down). Th
 
 HCLR provides a lightweight, sustainable way to record and observe these questions.
 
-## 2. Core Definitions
+## 2. Core Definition
 
-**HCLR is a self-assessment method for the sparse intervention capability of AI users.** Within a given AIGC model, task domain, and observation period, the user records the changes their limited explicit interventions made to the generated output, and performs two rounds of confirmation.
+**HCLR = total AI output ÷ total human intervention.**
 
-Conditional representation:
-
-```
-HCLR(u | m, d, T)
-```
-
-- `u`: user
-- `m`: model and version (a relatively stable tool environment)
-- `d`: task domain
-- `T`: observation period
-
-**The model is treated as a given tool environment.** HCLR does not require fully separating human and model contributions, but changing models, task domains, or audiences should be marked as a series breakpoint.
-
-### Process Chain
+For one task: how much did the AI produce (O), and how much critical judgment did you put in (I)? The higher the ratio, the more output you steered out of less input — **you are leading the AI, not being dragged along by it.**
 
 ```
-O0 → h → O1 → C1 → C2
+Draft O0  →  your one key sentence h  →  Final O1  →  Did you adopt it? C1  →  Did the audience accept it? C2
 ```
 
-| Symbol | Meaning |
-|---|---|
-| `O0` | Original AI output (initial output without intervention) |
-| `h` | Human intervention (active, autonomous critical judgment) |
-| `O1` | Output after intervention (final deliverable) |
-| `C1` | First confirmation: whether the user adopts the result |
-| `C2` | Second confirmation: whether the audience recognizes the result, based on real feedback |
+A low ratio means exactly one thing: **your input did not convert into effective steering of the output's direction.** It does not mean the AI took over — HCLR measures a single direction: how strongly the human steers the AI's output.
+
+Four recording principles:
+
+- **Interventions must be initiated by you**, never apportioned by an AI learning mechanism that decides what you review or where your review boundary sits;
+- **Sparsity is observed after the fact**, not a feedback budget pre-allocated to you by the AI;
+- **Explicit intervention volume is not full cognitive investment** — the effort you spend reviewing, searching, and verifying is not counted in I, so HCLR measures "explicit intervention leverage", not a cognitive ability score;
+- **Mark a breakpoint when you change model, domain, or audience** — absolute values are not comparable across them.
 
 ## 3. How to Record
 
-### 3.1 Basic Unit: Task Event
+The unit is a **task event**: from one AI draft, through your interventions, to a deliverable. Individual interventions are not scored separately, otherwise the same output gets attributed twice.
 
-The basic unit is a **task event**: one AI collaboration task from original generation through human interventions to a confirmable final output. Individual interventions are tracked within the event but are not scored separately, avoiding double-counting the same change.
+Only three things to record:
 
-### 3.2 Record Fields
+1. **O and I** — how much the AI produced, how much you intervened (counted automatically in tokens or characters by default; you don't tally it by hand);
+2. **C1** — did you adopt the result (adopt / partially adopt / reject);
+3. **C2** — once the deliverable reached its real audience, was it accepted (a percentage works). **Landing counts as 100% acceptance** — no separate follow-up needed; when feedback is unavailable, the protocol's automatic closure supplies a default, so confirmation never stalls waiting for a reply.
 
-- `task_id`, `domain`, `model` (model and version), `audience` (audience type)
-- `O0` (original output, frozen and immutable), `O1` (final output)
-- `interventions[]` (list: text, type, timestamp)
-- `I` (intervention amount)
-- `C1` (0/0.5/1), `C2` (0–1/percentage/pending), `C2_source` (user/landing/auto_timeout/auto_confirm), `C2_note` (basis for confirmation)
-- Timestamps (created / confirmed / second confirmation)
+C1 needs no dedicated answer. Your next sentence already carries your attitude — accept, clarify, supplement, discuss, or oppose — and the result follows from that semantics.
 
-Full field definitions: [`schema/hclr-record.schema.json`](schema/hclr-record.schema.json)
-
-### 3.3 Human Intervention
-
-An intervention is a **critical judgment actively and autonomously initiated by the user**, for example: fact correction, goal or scope adjustment, constraint addition, conclusion revision, analytical framework change, style and audience adaptation.
-
-Two principles:
-
-1. **Interventions must be initiated by the human.** AI must not decide (e.g., via active learning) when or what the human should review, or restrict review boundaries.
-2. **Sparsity is an observed property after the fact**, not a pre-allocated feedback budget.
-
-### 3.4 Intervention Amount (I)
-
-Three metrics are supported; declare which one is used:
-
-| Metric | Definition | Note |
-|---|---|---|
-| Tokens / chars | Token or character count of intervention text | **Default in automated recording** (objective, zero annotation burden) |
-| Judgments | Number of independent semantic judgments / key opinions | Default in manual recording |
-| Turns | Number of intervention turns | Simplest |
-
-> **Important boundary**: explicit intervention amount is not equal to total cognitive investment (reviewing, searching, fact-checking, reasoning costs are not counted). HCLR measures "explicit intervention leverage," not a complete cognitive ability score.
-
-### 3.5 Double Confirmation
-
-**First confirmation C1** (generation stage): whether the user adopts the result — `1` adopted / `0.5` partially adopted (with minor edits) / `0` not adopted.
-
-**Second confirmation C2** (after the result reaches the audience): whether the audience recognizes it, based on real feedback — `1` recognized / `0.5` partially recognized (e.g. ~90% with minor edits) / `0` not recognized; any acceptance percentage may be recorded (e.g. 25%); `∅` pending.
-
-**C2 automated closed-loop collection** (confirmation never stalls on missing feedback):
-
-| Source | Trigger | Value |
-|---|---|---|
-| `landing` | Result landed locally (saved/executed and not revoked by the user) | treated as 100% recognized |
-| `user` | User explicitly returns an acceptance level | as returned |
-| `auto_timeout` | No response within 24 h of a confirmation request | defaulted to recognized |
-| `auto_confirm` | Still no response after an active follow-up confirmation | default accepted |
-
-- C2 is the user's interpretation of **real feedback**, not a prediction made at generation time, and does not require researchers to survey the audience directly;
-- **Landing equals confirmation**: a result actually saved/executed and not revoked is the strongest implicit signal of recognition and needs no separate prompt;
-- **Pending is not failure**: when feedback is insufficient, the closed-loop rules above supply a default so the pipeline never stalls; delayed feedback can be backfilled and override the default;
-- User-explicit values and automatic defaults are counted separately (explicit recognition rate vs. closed-loop recognition rate); reports should disclose the share of each source.
-
-**Result states:**
-
-| State | C1 | C2 | Meaning |
-|---|---|---|---|
-| S0 | 0 | — | Not adopted |
-| S1 | 1 | ∅ | Adopted, pending confirmation |
-| S2 | 1 | < 0.5 | Adopted, not recognized |
-| S3 | 1 | ≥ 0.5 | Adopted and recognized (incl. partial) |
-
+Field definitions: [schema](schema/hclr-record.schema.json) · Full process: [PROTOCOL.md](PROTOCOL.md)
 ## 4. Scoring & Reporting
 
 ### 4.1 Result-State Statistics
@@ -156,15 +90,11 @@ Personal aggregation: HCLR(u|m,d,T) = ΣO / ΣI
 
 ### 4.3 Periods & Missing Data
 
-- Default observation period: calendar month (configurable);
-- Mark breakpoints when model / domain / audience changes;
-- With fewer than 10 tasks, show raw records only, no trend conclusions;
-- Pending is not 0; provide optimistic (all pending as recognized) and conservative (all pending as not recognized) bounds;
-- When the pending ratio exceeds 30%, second-round metrics should be marked "unreliable."
+Monthly by default; mark a breakpoint when the model, domain, or audience changes. With fewer than 10 tasks, show raw records only and draw no trend; pending items are not counted as 0 — quote optimistic and conservative bounds; when the pending ratio exceeds 30%, mark second-round metrics "unreliable."
 
-### 4.4 Leaderboard Conditions (Community Scenarios Only)
+### 4.4 Cross-person Comparison
 
-Cross-person comparison is **only allowed under strict conditions**: unified model and version; unified task set and initial outputs; unified intervention metric; result states confirmed by third parties or the community; auditable full interaction records; no selective recording (failed tasks must be included); review of anomalous results.
+Only permitted under strict conditions: unified model version, unified task set and initial outputs, unified intervention metric, result states confirmed by a third party, auditable full records, and failed tasks included. Personal use requires none of this.
 
 ## 5. Important Boundaries
 
