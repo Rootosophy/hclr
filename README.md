@@ -1,6 +1,6 @@
 # How Much Did Your Judgment Change AI?
 
-> **The Human Cognitive Leverage Ratio (HCLR): A Method for AI Users to Assess Their Influence on Model Outputs**
+> **The Human Cognitive Leverage Ratio (HCLR): A Method for AI Users to Assess How Strongly They Steer Model Outputs**
 
 **中文版 / Chinese version: [README_CN.md](README_CN.md)**
 
@@ -14,7 +14,7 @@
 
 AI can generate a lot of content, but generating a lot is not the same as doing good work. Given the same AI output, different users handle it very differently: some accept it as-is, some polish it sentence by sentence, and some make just a few critical judgments that change the direction of the result.
 
-HCLR (Human Cognitive Leverage Ratio) is a self-assessment method for AI users. It records the process from the initial AI draft to the final deliverable and observes how much the user's **sparse cognitive interventions** (few but critical human judgments) influenced the model output. Through **double confirmation**, it tracks whether the result was actually adopted and whether it gained audience recognition.
+HCLR (Human Cognitive Leverage Ratio) is a self-assessment method for AI users. It records the process from the initial AI draft to the final deliverable and observes how much the user's **sparse cognitive interventions** (few but critical human judgments) steered the model output. Through **double confirmation**, it tracks whether the result was actually adopted and whether it gained audience recognition.
 
 ---
 
@@ -224,7 +224,7 @@ HCLR is being validated with real conversation data (task events from AI-assista
 
 ## FAQ
 
-- **Who is HCLR for?** Anyone who regularly uses AI to produce deliverables and wants to observe how their judgments influence model outputs.
+- **Who is HCLR for?** Anyone who regularly uses AI to produce deliverables and wants to observe how strongly their judgments steer the model's output.
 - **How do I start?** Record task events (O0 → interventions → O1 → C1 → C2) over 2–4 weeks of real work. See the manuscript for the full protocol.
 - **What does a score mean?** A reference value for your explicit intervention leverage under a specific model, task, and period. It is not a general intelligence score.
 - **Is HCLR a validated measurement?** No. All current scores are experimental references; large-scale reliability and validity testing has not yet been completed.

@@ -1,6 +1,6 @@
-# HCLR Collection Protocol Specification (v1.1.2)
+# HCLR Collection Protocol Specification (v1.1.3)
 
-> Version: 1.1.2 (2026-12-04) ｜ Author: Rootosophy ｜ 中文版: [PROTOCOL_CN.md](PROTOCOL_CN.md)
+> Version: 1.1.3 (2026-12-04) ｜ Author: Rootosophy ｜ 中文版: [PROTOCOL_CN.md](PROTOCOL_CN.md)
 >
 > This document defines **how to continuously collect HCLR data in any AI conversation system**. It is the operational companion to the method manuscript ([PAPER_EN.md](PAPER_EN.md)): the paper defines *what to measure*; this protocol defines *how to measure it*.
 
@@ -14,7 +14,7 @@ HCLR = ΣO / ΣI
   I = total user intervention tokens (or chars), excluding the initial task description
 ```
 
-HCLR characterizes **the degree to which user input steers the model's final output**: a high value means the user steers the model into producing a large volume of adopted and recognized output from a small amount of input — **the user is leading the AI's output**, setting direction with few judgments while the model expands into execution; a low value means the user's input has low influence on the model's final output — **the user is not leading the AI's output**, as the intervention did not convert into effective steering. This is explicitly a one-directional measure: it gauges the strength of the user's steering over model output; a low value means "no leadership was established", not "the model led the user". The target range is therefore not "the higher the better", but continuous movement, within the same task type, toward a state where the human sets direction with few judgments and the model expands into execution; absolute values are not comparable across task types.
+HCLR characterizes **the degree to which user input steers the model's final output**: a high value means the user steers the model into producing a large volume of adopted and recognized output from a small amount of input — **the user is leading the AI's output**, setting direction with few judgments while the model expands into execution; a low value means the user's input exerts little steering over the model's final output — **the user is not leading the AI's output**, as the intervention did not convert into effective steering. This is explicitly a one-directional measure: it gauges the strength of the user's steering over model output; a low value means "no leadership was established", not "the model led the user". The target range is therefore not "the higher the better", but continuous movement, within the same task type, toward a state where the human sets direction with few judgments and the model expands into execution; absolute values are not comparable across task types.
 
 ## 2. Core Concepts
 
@@ -143,7 +143,21 @@ Fix the computation before interpreting business meaning. The same conversations
 
 ### 10.5 Inferred C1
 
-**Every user utterance carries an attitude toward the previous output** — acceptance, rejection, or a correction. C1 can therefore be read directly from existing utterances instead of being asked for at session end; this is also what makes "zero annotation burden for the user" hold.
+**The AI always produces output; the only real difference is whether the user accepts it — and either way, the user's next utterance expresses a degree of acceptance toward the previous output.** C1 can therefore be read directly from existing utterances instead of being asked for at session end; this is also what makes "zero annotation burden for the user" hold.
+
+User attitudes fall into five classes:
+
+| Attitude | Meaning | Contribution to C1 |
+|---|---|---|
+| Accept | Explicitly accepts the previous output | adopt |
+| Clarify | Direction is roughly right, but understanding or phrasing must be corrected | partial |
+| Supplement | Framework holds, material must be added | partial |
+| Discuss | Opens deliberation without a definite verdict | does not change C1 yet |
+| Oppose | Rejects the previous output | reject |
+
+C1 comes not from keyword matching but from **semantic evaluation of the degree of change**: whichever attitude the user takes, the AI's next output always changes in wording — but its **viewpoint and stance need not change**. Substantive change in viewpoint or stance after intervention = steering took effect; wording-only change with the position intact = steering did not take effect.
+
+This mechanism also settles the terminology: **the AI is the passive producer, the user the active one**, so "steering" rather than "influence" describes the human side — "influence" is bidirectional and neutral, whereas "steering" captures the active party driving the passive one.
 
 Signals fall into two classes, solving event segmentation and C1 determination at once:
 
