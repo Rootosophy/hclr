@@ -95,7 +95,7 @@ C2（第二轮，成果实际使用后）: approved / partial / rejected（或�
 | 组件 | 说明 |
 |---|---|
 | [pilot-data/pilot.py](pilot-data/pilot.py) | 命令行记录工具（new / record / c1 / c2 / c2req / pending / report），git忽略，本地使用 |
-| [schema/hclr-record.schema.json](schema/hclr-record.schema.json) | 记录数据格式（v0.3，含 C2_source / c2_requested_at） |
+| [schema/hclr-record.schema.json](schema/hclr-record.schema.json) | 记录数据格式（v0.3 / v0.4，含 C2_source / c2_requested_at；v0.4 起新增 attitude 五类态度字段与语义推断口径，v0.3 记录为显式请求采集） |
 | 自动化建议 | 在对话系统加消息钩子：assistant 输出累加 O、user 介入累加 I；C1 由使用者后续发言推断（§10.5），无后续发言时回退为显式询问 |
 
 ## 9. 平台适配

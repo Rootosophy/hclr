@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Rootosophy/hclr/schema/hclr-record.schema.json",
   "title": "HCLR任务事件记录",
-  "description": "HCLR（人类认知杠杆率）任务事件记录Schema。核心指标 HCLR=O/I：分子O=任务事件内模型输出Token（或字符）总和（含全部生成轮次），分母I=使用者介入Token（或字符）总和（不含初始任务描述）。C1/C2为结果状态记录（S0-S3），不进入公式。",
+  "description": "HCLR（人类认知杠杆率）任务事件记录Schema。核心指标 HCLR=O/I：分子O=任务事件内模型输出Token（或字符）总和（含全部生成轮次），分母I=使用者介入Token（或字符）总和（不含初始任务描述）。该比值为单向度量，反映使用者输出对模型最终输出的引导程度：高值意味着使用者以较少内容引导模型产出大量被采纳并获认可的成果，即使用者正在引领AI的输出；低值意味着使用者输出对最终输出的影响力偏低，未形成对AI输出的引领。术语用「引导」而非「影响」，因AI是被动输出方、使用者是主动输出方。C1/C2为结果状态记录（S0-S3），不进入公式。",
   "type": "object",
   "required": [
     "schema_version",
@@ -21,7 +21,11 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "0.3"
+      "enum": [
+        "0.3",
+        "0.4"
+      ],
+      "description": "0.3=旧版（C1由会话末显式请求采集）；0.4=现行（C1由使用者后续发言语义推断，含 attitude 字段）。两种版本的记录不得在同一统计中混算而未标注口径"
     },
     "task_id": {
       "type": "string",
@@ -62,7 +66,7 @@
     },
     "interventions": {
       "type": "array",
-      "description": "使用者介入列表（针对模型输出的反馈/纠正/约束/方向调整，不含任务描述）",
+      "description": "使用者介入列表（针对模型输出的反馈/纠正/约束/方向调整，不含任务描述）。每条介入同时承载两种分类：kind 描述介入改动了什么（操作层面），attitude 描述使用者的态度类型（语义层面），后者是推断 C1 的依据",
       "items": {
         "type": "object",
         "required": [
@@ -95,6 +99,17 @@
           "timestamp": {
             "type": "string",
             "format": "date-time"
+          },
+          "attitude": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "clarify",
+              "supplement",
+              "discuss",
+              "oppose"
+            ],
+            "description": "使用者态度类型（schema 0.4 起，C1 推断依据）：accept=认可上一轮输出；clarify=澄清观点或意见；supplement=补充信息或证据；discuss=展开商榷、尚未形成明确取舍（不改变 C1）；oppose=反对上一轮输出。映射：accept→adopt，clarify/supplement→partial，oppose→reject，discuss→暂不改变"
           }
         }
       }
@@ -114,13 +129,19 @@
       "description": "介入量口径：自动记录场景chars/tokens，人工记录场景judgments；同一曲线内不得混用"
     },
     "C1": {
-      "type": "number",
-      "enum": [
-        0,
-        0.5,
-        1
+      "type": [
+        "number",
+        "string"
       ],
-      "description": "第一轮确认：1=已采纳，0.5=部分采纳（有少量修改），0=未采纳（结果状态记录，不进公式）"
+      "enum": [
+        1,
+        0.5,
+        0,
+        "adopt",
+        "partial",
+        "reject"
+      ],
+      "description": "第一轮确认：1/adopt=已采纳，0.5/partial=部分采纳（有少量修改），0/reject=未采纳（结果状态记录，不进公式）。schema 0.4 起 C1 由使用者后续发言的语义推断得出（依据 AI 输出的观点与态度是否发生实质转变），而非会话末另行询问；无任何后续发言的事件标注为默认 adopt 并单独计数。0.3 记录中的 C1 系显式请求采集"
     },
     "C2": {
       "type": [

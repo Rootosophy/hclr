@@ -95,7 +95,7 @@ C2 (second round, after actual use): approved / partial / rejected (or a custom 
 | Component | Note |
 |---|---|
 | [pilot-data/pilot.py](pilot-data/pilot.py) | CLI recording tool (new / record / c1 / c2 / c2req / pending / report); git-ignored, local use |
-| [schema/hclr-record.schema.json](schema/hclr-record.schema.json) | Record data format (v0.3, incl. C2_source / c2_requested_at) |
+| [schema/hclr-record.schema.json](schema/hclr-record.schema.json) | Record data format (v0.3 / v0.4, incl. C2_source / c2_requested_at; from v0.4 the attitude field (five classes) and the semantic-inference metric are supported, while v0.3 records were collected via explicit requests) |
 | Automation suggestion | Add message hooks to the conversation system: assistant outputs accumulate O, user interventions accumulate I; C1 is inferred from subsequent user utterances (§10.5), falling back to an explicit prompt when none follow |
 
 ## 9. Platform Adaptation
