@@ -1,4 +1,4 @@
-# HCLR 采集协议规范（v1.0）
+# HCLR 采集协议规范（v1.1.2）
 
 > 版本：1.1.2（2026-12-04）｜ 作者：Rootosophy ｜ English: [PROTOCOL.md](PROTOCOL.md)
 >
@@ -6,7 +6,7 @@
 
 ## 1. 定位
 
-HCLR（人类认知杠杆率）= 模型输出总和 / 使用者介入总和，用于衡量使用者的判断对AI输出的影响程度。采集协议是HCLR的**常驻测量层**：它不按需触发，而是在每一次对话中自动记录任务事件。
+HCLR（人类认知杠杆率）= 模型输出总和 / 使用者介入总和，用于衡量使用者输出对模型最终输出的引导程度。采集协议是HCLR的**常驻测量层**：它不按需触发，而是在每一次对话中自动记录任务事件。
 
 ```text
 HCLR = ΣO / ΣI
@@ -96,7 +96,7 @@ C2（第二轮，成果实际使用后）: approved / partial / rejected（或�
 |---|---|
 | [pilot-data/pilot.py](pilot-data/pilot.py) | 命令行记录工具（new / record / c1 / c2 / c2req / pending / report），git忽略，本地使用 |
 | [schema/hclr-record.schema.json](schema/hclr-record.schema.json) | 记录数据格式（v0.3，含 C2_source / c2_requested_at） |
-| 自动化建议 | 在对话系统加消息钩子：assistant输出累加O、user介入累加I、会话结束自动请求C1 |
+| 自动化建议 | 在对话系统加消息钩子：assistant 输出累加 O、user 介入累加 I；C1 由使用者后续发言推断（§10.5），无后续发言时回退为显式询问 |
 
 ## 9. 平台适配
 

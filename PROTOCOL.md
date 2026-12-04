@@ -1,4 +1,4 @@
-# HCLR Collection Protocol Specification (v1.0)
+# HCLR Collection Protocol Specification (v1.1.2)
 
 > Version: 1.1.2 (2026-12-04) ｜ Author: Rootosophy ｜ 中文版: [PROTOCOL_CN.md](PROTOCOL_CN.md)
 >
@@ -6,7 +6,7 @@
 
 ## 1. Positioning
 
-HCLR (Human Cognitive Leverage Ratio) = total model output / total user intervention, measuring how much the user's judgments shape AI output. The collection protocol is HCLR's **resident measurement layer**: it is not triggered on demand — it records task events automatically in every conversation.
+HCLR (Human Cognitive Leverage Ratio) = total model output / total user intervention, measuring the degree to which user input steers the model's final output. The collection protocol is HCLR's **resident measurement layer**: it is not triggered on demand — it records task events automatically in every conversation.
 
 ```text
 HCLR = ΣO / ΣI
@@ -96,7 +96,7 @@ C2 (second round, after actual use): approved / partial / rejected (or a custom 
 |---|---|
 | [pilot-data/pilot.py](pilot-data/pilot.py) | CLI recording tool (new / record / c1 / c2 / c2req / pending / report); git-ignored, local use |
 | [schema/hclr-record.schema.json](schema/hclr-record.schema.json) | Record data format (v0.3, incl. C2_source / c2_requested_at) |
-| Automation suggestion | Add message hooks to the conversation system: assistant outputs accumulate O, user interventions accumulate I, auto-request C1 at session end |
+| Automation suggestion | Add message hooks to the conversation system: assistant outputs accumulate O, user interventions accumulate I; C1 is inferred from subsequent user utterances (§10.5), falling back to an explicit prompt when none follow |
 
 ## 9. Platform Adaptation
 
