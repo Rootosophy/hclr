@@ -26,7 +26,7 @@ HCLR is built to answer that question.
 
 ---
 
-## F | What HCLR Is
+## What HCLR Is
 
 **Core formula: HCLR = O / I**
 
@@ -86,7 +86,7 @@ The term is "steering," not "influence," because **the AI is the passive produce
 
 ---
 
-## A | What It Tells You That Like/Dislike Cannot
+## What a Like Button Cannot Answer
 
 Most feedback today is **outcome feedback**: a click, a score, a "looks fine." It records your satisfaction, not your contribution.
 
@@ -103,18 +103,18 @@ Other approaches record effort — output length, turn count, hours. But they co
 
 ---
 
-## B | What You Get
+## After a Month of Records
 
 1. **Your own steering curve** — under one model in one domain, the curve tells you whether you are getting stronger or just getting tired
 2. **Which interventions actually work** — fact correction, goal adjustment, constraint addition, conclusion revision, framework change, style adaptation: which class produces the largest change in output
 3. **Your blind spots, made visible** — a recurring intervention class marks a systematic weakness in the model and, at the same time, the point where you are irreplaceable
 4. **Second-layer value for teams and vendors** — high-leverage interventions that recur can become evaluation items and training material instead of disappearing into chat history
 
-**Most importantly**: this curve compares you only against yourself. No ranking — just direction.
+The curve compares you only against yourself. No ranking — just direction.
 
 ---
 
-## E | Evidence
+## The Evidence So Far
 
 **13 real task events** (pilot-001–013) are accumulating. O, I, C1 and C2 all come from real conversation records, not simulated data.
 
@@ -143,7 +143,7 @@ Record for 2–4 weeks before reading a trend. With fewer than 10 tasks, show ra
 
 ---
 
-## Important Boundaries (read this before deciding to use it)
+## Important Boundaries
 
 **HCLR is a self-assessment reference, not an objective standard of truth.**
 
