@@ -6,7 +6,7 @@
 >
 > Version: 0.4 (method manuscript, fourth-draft original)
 >
-> Revision history: v0.1 (2026-08-12) initial manuscript; v0.2 (2026-08-12) token default metric for intervention amount, task-event unit alignment, flowcharts, glossary, and psychometric references; v0.3 (2026-08-12) core formula changed to output/intervention leverage ratio (O/I); v0.4 (2026-08-12) scope-of-change P1–P5 and the auxiliary-indicator concept removed entirely; double confirmation retained as a result-state record; v0.5 (2026-12-04) directional definition added — HCLR is a one-directional measure of the degree to which user input steers the model's final output; terminology shifted from "influence" to "steering" (the AI is passive, the user active).
+> Revision history: v0.1 (2026-08-12) initial manuscript; v0.2 (2026-08-12) token default metric for intervention amount, task-event unit alignment, flowcharts, glossary, and psychometric references; v0.3 (2026-08-12) core formula changed to output/intervention leverage ratio (O/I); v0.4 (2026-08-12) scope-of-change P1–P5 and the auxiliary-indicator concept removed entirely; double confirmation retained as a result-state record; v0.5 (2026-12-04) directional definition added — HCLR is a one-directional measure of the degree to which user input steers the model's final output; terminology shifted from "influence" to "steering" (the AI is passive, the user active); v0.6 (2026-12-04) Section 6 upgraded from "validation plan" to "initial validation results", with new §6.0 backfilling measured data from 30 real task events across two batches (including C1 semantic reproduction 13/13, the effect of event-splitting granularity, and joint reading of ratio with result states).
 >
 > Author: Rootosophy
 
@@ -388,7 +388,26 @@ If the model, task, or evaluation standard changes significantly, a new observat
 
 ## 6. Method Validation
 
-> **Status note**: Sections 6 and 7 of this manuscript constitute a **validation roadmap**; empirical validation has not yet been completed. The current stage is "validation plan"; after real usage data (pilot) is collected, these sections will be rewritten as "initial validation results."
+> **Status note**: Sections 6 and 7 of this manuscript constitute a **validation roadmap**. The current stage is "initial validation results" — real usage data (Pilot) has been filled in, but the scale is small and does not yet support general conclusions. Each subsection states the validation design first, then the preliminary evidence obtained.
+
+### 6.0 Preliminary Evidence Obtained
+
+There are **30 real task events** of measured data, collected in two batches under two different metrics that **must not be pooled**:
+
+| Batch | Events | O | I | HCLR (ΣO/ΣI) | C1 distribution | C1 collection metric |
+|---|---|---|---|---|---|---|
+| Batch 1, pilot-001–013 | 13 | 53,631 | 1,606 | 33.39 | adopt 12 / partial 1 | Requested (explicit at session close) |
+| Batch 2, pilot-014–030 | 17 | 172,960 | 11,450 | 15.11 | adopt 12 / reject 3 / partial 2 | explicit 14 / inferred 3 |
+
+The 2.2× gap between batches stems mainly from metric differences rather than capability changes: batch 1 holds hand-computed short tasks, batch 2 holds complete sessions from automated scanning, and both task granularity and the boundary of I differ. This corroborates the metric constraint in §8 — **absolute values are not comparable across batches or task types**.
+
+Three preliminary results that can be checked directly:
+
+1. **C1 is reproducible from utterance semantics, and better than keyword approximation.** Re-determining batch 1's 13 samples from their original intervention texts under the inferred metric reproduced the original confirmation results 13/13 (100%); substituting keyword matching for semantic understanding determines only 7/13 (54%), of which 5/7 agree (71%). C1's premise — that the next utterance carries a degree of acceptance toward the previous output — thus holds in practice, and the determination must sit at the semantic layer, since word-list approximation cannot support automatic determination.
+
+2. **The granularity of event splitting materially changes the result.** One 31-turn session spanning three topics measures HCLR=42.54 when pooled; split by topic it measures 73.13 / 19.40 / 71.35. The difference is not noise — the auth-rebuild segment carries weaker steering through repeated trial-and-error and rejections, and pooling averages that signal away. This provides empirical support for the task event as the unit of analysis: incorrect splitting conceals exactly the information the method is meant to surface.
+
+3. **C1/C2 and the ratio must be read jointly.** Measured data includes high-ratio events whose output was not adopted (a download task with HCLR=104.70 but C1=reject): large output, minimal intervention, unusable result. The ratio alone would misread such model idling as efficient steering, showing that result-state records are not optional.
 
 As an adoptable self-assessment method, HCLR must prove that it is easy to record, easy to understand, and provides information that traditional output metrics do not. The validation focus is not to prove the formulas are universal truths, but to test whether users can use the method over time to observe their own changes.
 

@@ -1,6 +1,6 @@
 # HCLR Empirical Case: Conversation-Embedded Pilot
 
-> Data as of: 2026-09-20 ｜ Model environment: DeepSeek v4 flash (pilot-001–005/pilot-011–012) / v4 flash vision exp (pilot-013) / v4 pro (pilot-006–010)
+> Data as of: 2026-12-04 ｜ Model environment: DeepSeek v4 flash (pilot-001–005/pilot-011–012) / v4 flash vision exp (pilot-013) / v4 pro (pilot-006–010)
 
 ## Background
 
@@ -67,6 +67,47 @@ Result states:
 > **Back-test of consistency between the two metrics**: re-determining the 13 samples' original intervention texts under the inferred style yields **13/13 agreement with the request-style conclusions (100%)**. Substituting keyword matching for semantic understanding, by contrast, determines only 7/13 (54%), of which 5/7 agree (71%) — confirming that this task requires semantic understanding and that word-list approximation cannot support automatic determination.
 >
 > **Main difficulty surfaced by the back-test**: distinguishing "rejecting the execution process" from "rejecting the output itself". In one sample the intervention read "run it again … I can't find that file", a correction of execution failure rather than a rejection of the output; the output was ultimately adopted, so C1 = adopt. A negation-word-only rule would misclassify it as reject.
+
+## Second batch (17 task events, 2026-09-20 to 2026-12-04)
+
+> **Metric note**: this batch comes from automated scanning of the Hermes session store and uses a **different metric** from the first batch (pilot-001–013, hand-computed). The two are presented side by side and **must not be pooled**.
+
+| Task | Domain | O | I | HCLR (O/I) | C1 | C2 | State | Task |
+|---|---|---|---|---|---|---|---|---|
+| pilot-014 | Ops | 10,169 | 399 | 25.49 | adopt | - | S1 | Hermes status review |
+| pilot-015 | Tooling | 3,254 | 194 | 16.77 | adopt | - | S1 | browser-skill install |
+| pilot-016 | Knowledge capture | 10,055 | 319 | 31.52 | adopt | - | S1 | Article capture & filing |
+| pilot-017 | Research | 6,960 | 2,098 | 3.32 | adopt | - | S1 | Multi-agent platform research |
+| pilot-018 | Research | 15,766 | 591 | 26.68 | reject | - | S1 | Hermes multi-task capability |
+| pilot-019 | Tool eval | 17,507 | 1,093 | 16.02 | adopt | - | S1 | WorkBuddy capability review |
+| pilot-020 | Process | 8,651 | 295 | 29.33 | partial | - | S1 | Instruction reproducibility test |
+| pilot-021 | Ops | 15,299 | 2,623 | 5.83 | adopt | - | S1 | Device info diagnosis |
+| pilot-022 | Research | 21,370 | 1,286 | 16.62 | adopt | - | S1 | OpenAI docs interpretation |
+| pilot-023 | Content | 8,802 | 633 | 13.91 | partial | - | S1 | Teacher-voice skill authoring |
+| pilot-024 | Ops | 1,972 | 117 | 16.85 | adopt | - | S1 | Cron status reply |
+| pilot-025 | Knowledge capture | 3,982 | 439 | 9.07 | adopt | - | S1 | Zhihu article extraction |
+| pilot-026 | Content | 182 | 0 | - | adopt | - | S1 | Prompt file write-out |
+| pilot-027 | Retrieval | 4,816 | 46 | 104.70 | reject | - | S1 | File download (first attempt, failed) |
+| pilot-028 | Retrieval | 3,364 | 46 | 73.13 | reject | - | S1 | File download retry (interrupted again) |
+| pilot-029 | Ops | 18,620 | 960 | 19.40 | adopt | - | S1 | Intranet WiFi auto-auth rebuild |
+| pilot-030 | Method | 22,191 | 311 | 71.35 | adopt | - | S1 | HCLR definition correction & doc sync |
+
+## Second-batch snapshot
+
+```text
+Tasks: 17
+HCLR = ΣO / ΣI = 172960 / 11450 = 15.11
+Numerator O (total model output chars): 172960 | mean per task: 10174
+Denominator I (intervention chars, excl. task description): 11450 | mean per task: 674
+C1 distribution: adopt 12 / reject 3 / partial 2
+C1 source: requested 14 / inferred 3
+```
+
+> **Notes**: pilot-028/029/030 use the **inferred metric** (C1 read semantically from the user's subsequent utterances); the other 14 have explicit confirmation. pilot-017's I is de-duplicated — the same research prompt and a monitoring prompt were each sent twice (2938 + 2098, ×2 = 4196); the de-duplicated I = 2098, with the original kept in `I_raw`. O is left un-deduplicated at 6960 because the model genuinely produced output twice. pilot-026 (I=0) is a single-round delivery with no intervention, so HCLR is undefined.
+
+> **Event-splitting metric**: one 31-turn session spanned three distinct topics (file-download retry → intranet auth rebuild → method-document update) and was split into three independent events (pilot-028/029/030) under the definition "a task event is one topically coherent conversational unit, possibly spanning many turns". The split matters: pooled, the session measured HCLR 42.54; split, the three segments measure 73.13 / 19.40 / 71.35. The auth-rebuild segment carries visibly weaker steering (repeated trial-and-error and rejections), and pooling would have averaged that away.
+
+> **Handling of interruptions**: record anomalies caused by network outages do not count as separate task events — once the network recovers the user necessarily resumes the discussion and it is counted then. Where a task continues after an interruption, the interruption itself is treated as an anomaly within the ongoing task and counted in that event as it occurred. Accordingly pilot-027 (first download, timed out at 1.7MB of 16MB) and pilot-028 (retry, interrupted again) are each recorded as they happened.
 
 ## Significance
 
