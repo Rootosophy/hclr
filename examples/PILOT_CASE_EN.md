@@ -23,7 +23,7 @@ After publishing the HCLR method manuscript, a **conversation-embedded collectio
 
 ## Process
 
-1. At the close of each topical conversation, the assistant requests C1 (one-line reply);
+1. At the close of each task event, C1 is **inferred semantically** from the user's subsequent utterances (accept / clarify / supplement / discuss / oppose → adopt / partial / partial / no change yet / reject) with no separate prompt; only when no further utterance follows does it fall back to a one-line explicit confirmation;
 2. P is suggested by the assistant and confirmed by the user;
 3. At a conclusive output, the assistant requests C2; an output landed locally (saved/executed and not revoked) counts as 100% recognition (landing); no response within 24 h defaults to recognition (auto_timeout), and an active follow-up with no response accepts the default (auto_confirm) — confirmation never stalls on missing feedback;
 4. A summary report is generated every 10 tasks or weekly;
@@ -62,9 +62,15 @@ Result states:
 
 > Note: O/I are computed from real message statistics in the Hermes session database (O = assistant text chars total; I = user intervention chars total, excluding the initial task description). Model environment: DeepSeek v4 flash (pilot-001–005/pilot-011–012) / v4 flash vision exp (pilot-013) / v4 pro (pilot-006–010). C1 is confirmed for all tasks (13/13 adopted, incl. 1 partial). C2 is confirmed for 8 tasks (approved×5, partial×2, pct25×1; source: landing×3, user×5). Tasks with no C2 yet (pilot-001–005) will default to closed after timeout under the closed-loop protocol. Tasks without interventions (pilot-007, 008, 010, I=0) have undefined HCLR (shown as "-") — single-round output adopted without corrections. pilot-010 was only 25% adopted: the draft was too formal, and the user rewrote it in a colloquial style for finalization.
 
+> **Historical metric annotation (metric change from v1.1)**: C1 for pilot-001–013 was collected under the previous mechanism — the assistant **requested** it at conversation close and the user answered in one line; this is the **request-style metric**. From v1.1 the protocol infers C1 semantically from the user's subsequent utterances, so samples added later use the **inferred-style metric**; when both appear in one summary table the source metric must be labelled and the two must not be pooled.
+>
+> **Back-test of consistency between the two metrics**: re-determining the 13 samples' original intervention texts under the inferred style yields **13/13 agreement with the request-style conclusions (100%)**. Substituting keyword matching for semantic understanding, by contrast, determines only 7/13 (54%), of which 5/7 agree (71%) — confirming that this task requires semantic understanding and that word-list approximation cannot support automatic determination.
+>
+> **Main difficulty surfaced by the back-test**: distinguishing "rejecting the execution process" from "rejecting the output itself". In one sample the intervention read "run it again … I can't find that file", a correction of execution failure rather than a rejection of the output; the output was ultimately adopted, so C1 = adopt. A negation-word-only rule would misclassify it as reject.
+
 ## Significance
 
-- **Zero-burden validation**: the user only answers one line of C1 at conversation close; P confirmation is one phrase;
+- **Zero-burden validation**: C1 is inferred from the user's subsequent utterances and needs no dedicated answer; only when no further utterance follows does it fall back to a one-line explicit confirmation;
 - **Real data**: O, I, C1, and C2 are real conversation records, not simulated data;
 - **Direct paper backfill**: as data accumulates, Sections 6–7 of the manuscript move from "validation plan" to "initial validation results";
 - **Counterfactual control**: unified metric (chars); pilot-001–005 share one model (v4 flash) and pilot-006–010 share one model (v4 pro), so longitudinal comparison holds within each phase.

@@ -20,6 +20,8 @@ This paper provides the definition of HCLR, its calculation, intervention amount
 
 It should be emphasized that HCLR measures the user's explicit intervention expression leverage (counted in tokens in automated recording scenarios), not complete cognitive investment, and it is not a general intelligence or overall cognitive level scale.
 
+The magnitude of HCLR also carries a directional fact. In a conversation the AI necessarily produces output; the only question is whether the user accepts it, and either way the user's next utterance expresses a degree of acceptance toward the previous result. The ratio therefore reflects the **degree to which user input steers the model's final output**: a high value means the user steers the model into producing a large volume of adopted and recognized output from a small amount of input — the user is leading the AI's output; a low value means the user's input has little influence over the final output — no leadership over the AI output was established, as the intervention did not convert into effective steering. "Steering" is used rather than "influence" because the AI is the passive producer and the user the active one: "influence" is bidirectional and neutral, whereas "steering" captures the active party driving the passive one. This is explicitly a one-directional measure: a low value indicates weak steering by the user, not that the model led the user.
+
 **Keywords:** generative AI; human cognitive leverage ratio; sparse intervention; AI user; output adoption; audience recognition; assessment method
 
 ---
